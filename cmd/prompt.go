@@ -24,6 +24,20 @@ func PromptString(name string) (ret string) {
 	return ret
 }
 
+func PromptSecret(name string) (ret string) {
+	for ret == "" {
+		pterm.Println(name + ":")
+		ret, _ = pterm.DefaultInteractiveTextInput.WithMask("*").Show()
+		pterm.Println()
+
+		if ret == "" {
+			pterm.Warning.Printfln("%s is required", name)
+		}
+	}
+
+	return ret
+}
+
 func PromptStringSlice(name string, options []string) (ret string) {
 	for ret == "" {
 		pterm.Println(name + ":")

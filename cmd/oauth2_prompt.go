@@ -40,7 +40,7 @@ func PromptForClientConfig(client oauth2.ClientConfig, server oauth2.ServerConfi
 	switch client.AuthMethod {
 	case oauth2.ClientSecretBasicAuthMethod, oauth2.ClientSecretPostAuthMethod, oauth2.ClientSecretJwtAuthMethod:
 		if client.ClientSecret == "" {
-			client.ClientSecret = PromptString("Client secret")
+			client.ClientSecret = PromptSecret("Client secret")
 		}
 	}
 
@@ -51,7 +51,7 @@ func PromptForClientConfig(client oauth2.ClientConfig, server oauth2.ServerConfi
 		}
 
 		if client.Password == "" {
-			client.Password = PromptString("Password")
+			client.Password = PromptSecret("Password")
 		}
 	case oauth2.RefreshTokenGrantType:
 		if client.RefreshToken == "" {
