@@ -100,6 +100,30 @@ func LogWarning(msg string) {
 	pterm.Warning.Println(msg)
 }
 
+// mask hides a secret value, keeping empty values empty so they're still omitted from output.
+func mask(s string) string {
+	if s == "" {
+		return ""
+	}
+
+	return "********"
+}
+
+// maskBasicAuth hides the base64-encoded client ID and secret in Basic Authorization header values.
+func maskBasicAuth(vs []string) []string {
+	masked := make([]string, len(vs))
+
+	for i, v := range vs {
+		if len(v) > 6 && strings.EqualFold(v[:6], "Basic ") {
+			masked[i] = v[:6] + mask(v[6:])
+		} else {
+			masked[i] = v
+		}
+	}
+
+	return masked
+}
+
 func LogInputData(cc oauth2.ClientConfig) {
 	if silent {
 		return
@@ -116,9 +140,9 @@ func LogInputData(cc oauth2.ClientConfig) {
 		{"Response mode", cc.ResponseMode},
 		{"PKCE", strconv.FormatBool(cc.PKCE)},
 		{"Client ID", cc.ClientID},
-		{"Client secret", cc.ClientSecret},
+		{"Client secret", mask(cc.ClientSecret)},
 		{"Username", cc.Username},
-		{"Password", cc.Password},
+		{"Password", mask(cc.Password)},
 		{"Refresh token", cc.RefreshToken},
 		{"Signing key", cc.SigningKey},
 		{"Requested token type", cc.RequestedTokenType},
@@ -179,6 +203,10 @@ func LogRequest(r oauth2.Request) {
 	}
 
 	for k, vs := range r.Headers {
+		if strings.EqualFold(k, "Authorization") {
+			vs = maskBasicAuth(vs)
+		}
+
 		pterm.Println(pterm.FgLightBlue.Sprintf("  %s: ", k) + strings.Join(vs, ", "))
 	}
 
@@ -195,6 +223,10 @@ func LogRequest(r oauth2.Request) {
 	}
 
 	for k, vs := range r.Form {
+		if k == "client_secret" || k == "password" {
+			vs = []string{mask(strings.Join(vs, ", "))}
+		}
+
 		pterm.Println(pterm.FgLightBlue.Sprintf("  %s: ", k) + strings.Join(vs, ", "))
 	}
 
